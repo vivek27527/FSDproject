@@ -1,0 +1,297 @@
+// HeritageTrail - Prisma Schema
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  TOURIST
+  PROVIDER
+  ADMIN
+}
+
+enum SiteType {
+  MONUMENT
+  MUSEUM
+  FORT
+  TEMPLE
+  CULTURAL_SITE
+  NATURE
+}
+
+enum ExperienceCategory {
+  FOOD_WALK
+  DANCE_PERFORMANCE
+  HANDICRAFT_WORKSHOP
+  FESTIVAL_TOUR
+  HERITAGE_WALK
+}
+
+enum BookingType {
+  EXPERIENCE
+  SITE_PASS
+}
+
+enum BookingStatus {
+  PENDING_LOCK
+  CONFIRMED
+  CANCELLED
+  REFUNDED
+}
+
+enum TransactionType {
+  CREDIT
+  DEBIT
+  REFUND
+  PROVIDER_PAYOUT
+}
+
+enum PaymentMethod {
+  WALLET
+  MOCK_RAZORPAY
+}
+
+enum ReviewStatus {
+  PUBLISHED
+  FLAGGED
+  REMOVED
+}
+
+model User {
+  id                 String              @id @default(uuid())
+  name               String
+  email              String              @unique
+  passwordHash       String
+  role               Role                @default(TOURIST)
+  phone              String?
+  preferredLanguage  String              @default("en") // en, hi, te
+  walletBalance      Float               @default(0.0)
+  interests          String              @default("[]") // JSON string of tags
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  providerProfile    ProviderProfile?
+  bookings           Booking[]
+  itineraries        Itinerary[]
+  reviews            Review[]
+  walletTransactions WalletTransaction[]
+  notifications      Notification[]
+}
+
+model ProviderProfile {
+  id             String       @id @default(uuid())
+  userId         String       @unique
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessName   String
+  bio            String
+  isVerified     Boolean      @default(false)
+  commissionRate Float        @default(10.0) // 10% platform fee
+  payoutAccount  String?      // JSON string for UPI/Bank
+  ratingAvg      Float        @default(0.0)
+  ratingCount    Int          @default(0)
+  createdAt      DateTime     @default(now())
+
+  experiences    Experience[]
+}
+
+model HeritageSite {
+  id                 String          @id @default(uuid())
+  name               String
+  slug               String          @unique
+  city               String
+  state              String
+  siteType           SiteType        @default(MONUMENT)
+  entryFee           Float           @default(0.0)
+  visitingHours      String          // JSON: { "open": "09:00", "close": "17:30", "closedOn": "Friday" }
+  address            String
+  latitude           Float
+  longitude          Float
+  images             String          // JSON array of image URLs
+  virtualTour360Url  String?
+  audioGuideUrl      String?
+  audioTranscript    String          // JSON: { "en": "...", "hi": "...", "te": "..." }
+  accessibilityInfo  String          // JSON: { "wheelchair": true, "seniorFriendly": true, "restrooms": true, "seating": true }
+  isActive           Boolean         @default(true)
+  createdAt          DateTime        @default(now())
+
+  bookings           Booking[]
+  reviews            Review[]
+  itineraryItems     ItineraryItem[]
+}
+
+model Experience {
+  id                String             @id @default(uuid())
+  providerId        String
+  provider          ProviderProfile    @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  title             String
+  slug              String             @unique
+  category          ExperienceCategory
+  description       String
+  city              String
+  pricePerPerson    Float
+  durationMinutes   Int
+  languages         String             // JSON array: ["English", "Hindi", "Telugu"]
+  maxCapacity       Int
+  meetingPoint      String
+  images            String             // JSON array
+  accessibilityInfo String             // JSON
+  isActive          Boolean            @default(true)
+  ratingAvg         Float              @default(0.0)
+  ratingCount       Int                @default(0)
+  createdAt         DateTime           @default(now())
+
+  slots             ExperienceSlot[]
+  bookings          Booking[]
+  reviews           Review[]
+  itineraryItems    ItineraryItem[]
+}
+
+model ExperienceSlot {
+  id            String      @id @default(uuid())
+  experienceId  String
+  experience    Experience  @relation(fields: [experienceId], references: [id], onDelete: Cascade)
+  date          String      // YYYY-MM-DD
+  startTime     String      // HH:mm
+  endTime       String      // HH:mm
+  totalCapacity Int
+  bookedSeats   Int         @default(0)
+  lockedSeats   Int         @default(0)
+  isCancelled   Boolean     @default(false)
+
+  bookings      Booking[]
+}
+
+model Booking {
+  id                String          @id @default(uuid())
+  bookingReference  String          @unique // e.g. HT-2026-X89K
+  userId            String
+  user              User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookingType       BookingType     @default(EXPERIENCE)
+  experienceId      String?
+  experience        Experience?     @relation(fields: [experienceId], references: [id])
+  slotId            String?
+  slot              ExperienceSlot? @relation(fields: [slotId], references: [id])
+  siteId            String?
+  site              HeritageSite?   @relation(fields: [siteId], references: [id])
+  numTickets        Int
+  totalAmount       Float
+  platformFee       Float           @default(0.0)
+  providerEarnings  Float           @default(0.0)
+  status            BookingStatus   @default(PENDING_LOCK)
+  lockExpiresAt     DateTime?
+  refundAmount      Float           @default(0.0)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  reviews           Review[]
+  transactions      WalletTransaction[]
+}
+
+model WalletTransaction {
+  id                   String          @id @default(uuid())
+  userId               String
+  user                 User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookingId            String?
+  booking              Booking?        @relation(fields: [bookingId], references: [id])
+  type                 TransactionType
+  amount               Float
+  paymentMethod        PaymentMethod   @default(WALLET)
+  status               String          @default("SUCCESS")
+  gatewayTransactionId String?
+  notes                String?
+  createdAt            DateTime        @default(now())
+}
+
+model Itinerary {
+  id            String          @id @default(uuid())
+  userId        String
+  user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title         String
+  startDate     String
+  endDate       String
+  estimatedCost Float           @default(0.0)
+  shareSlug     String          @unique
+  isPublic      Boolean         @default(true)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  items         ItineraryItem[]
+}
+
+model ItineraryItem {
+  id            String        @id @default(uuid())
+  itineraryId   String
+  itinerary     Itinerary     @relation(fields: [itineraryId], references: [id], onDelete: Cascade)
+  dayNumber     Int
+  timeSlot      String        // e.g. "Morning", "14:30"
+  itemType      String        // SITE, EXPERIENCE, FESTIVAL
+  siteId        String?
+  site          HeritageSite? @relation(fields: [siteId], references: [id])
+  experienceId  String?
+  experience    Experience?   @relation(fields: [experienceId], references: [id])
+  festivalId    String?
+  festival      Festival?     @relation(fields: [festivalId], references: [id])
+  customNotes   String?
+  cost          Float         @default(0.0)
+}
+
+model Festival {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  city        String
+  venue       String
+  startDate   String
+  endDate     String
+  entryType   String   @default("FREE") // FREE or TICKETED
+  ticketPrice Float    @default(0.0)
+  images      String   @default("[]")
+  createdAt   DateTime @default(now())
+
+  itineraryItems ItineraryItem[]
+}
+
+model Review {
+  id               String       @id @default(uuid())
+  userId           String
+  user             User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookingId        String
+  booking          Booking      @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  targetType       String       // SITE or EXPERIENCE
+  siteId           String?
+  site             HeritageSite? @relation(fields: [siteId], references: [id])
+  experienceId     String?
+  experience       Experience?  @relation(fields: [experienceId], references: [id])
+  rating           Int          // 1 to 5
+  comment          String
+  photos           String       @default("[]") // JSON array
+  isVerifiedBooker Boolean      @default(true)
+  status           ReviewStatus @default(PUBLISHED)
+  createdAt        DateTime     @default(now())
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  type      String   // BOOKING, REMINDER, CANCELLATION, FESTIVAL, SYSTEM
+  isRead    Boolean  @default(false)
+  metadata  String   @default("{}") // JSON
+  createdAt DateTime @default(now())
+}
+
+model ContentTranslation {
+  id          String   @id @default(uuid())
+  entityType  String   // HERITAGE_SITE, EXPERIENCE, FESTIVAL
+  entityId    String
+  language    String   // en, hi, te
+  fieldName   String   // name, description, audioTranscript, visitingHours
+  translation String
+}

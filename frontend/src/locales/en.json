@@ -1,0 +1,19 @@
+{
+  "nav": {
+    "sites": "Heritage Explorer",
+    "experiences": "Experiences",
+    "itinerary": "Trip Planner",
+    "festivals": "Festivals",
+    "providerDash": "Provider Portal",
+    "adminDash": "Admin Moderation"
+  },
+  "hero": {
+    "title": "Discover India's Living Heritage & Cultural Trails",
+    "subtitle": "Immersive 360° virtual tours, master artisan workshops, authentic food walks, and real-time guaranteed seat bookings."
+  },
+  "roles": {
+    "tourist": "Tourist",
+    "provider": "Local Provider",
+    "admin": "Admin"
+  }
+}

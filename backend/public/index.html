@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HeritageTrail: Digital Heritage Tourism & Local Experience Booking Platform</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Noto Sans for Indian Scripts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans Devanagari"', '"Noto Sans Telugu"', 'sans-serif'],
+          },
+          colors: {
+            heritage: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              200: '#fed7aa',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+              800: '#9a3412',
+              900: '#7c2d12',
+            },
+            royal: {
+              800: '#1e1b4b',
+              900: '#0f172a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom Scrollbar & 360 Viewer Canvas styling */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .panorama-canvas { cursor: grab; }
+    .panorama-canvas:active { cursor: grabbing; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ================= NAVBAR ================= -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      
+      <!-- Brand Logo -->
+      <div class="flex items-center space-x-3 cursor-pointer" onclick="navigate('home')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-600 to-heritage-500 flex items-center justify-center text-white shadow-md shadow-orange-500/20">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+          </svg>
+        </div>
+        <div>
+          <span class="text-xl font-bold tracking-tight text-royal-900 flex items-center">
+            Heritage<span class="text-heritage-600">Trail</span>
+          </span>
+          <span class="text-[10px] block font-semibold text-slate-400 uppercase tracking-widest -mt-1">
+            Culture & Experiences
+          </span>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="hidden md:flex items-center space-x-1 lg:space-x-2 text-sm font-semibold text-slate-600">
+        <button onclick="navigate('explorer')" class="px-3 py-2 rounded-lg hover:text-heritage-600 hover:bg-orange-50/60 transition" id="nav-explorer">
+          🏛️ <span data-i18n="nav_sites">Heritage Explorer</span>
+        </button>
+        <button onclick="navigate('experiences')" class="px-3 py-2 rounded-lg hover:text-heritage-600 hover:bg-orange-50/60 transition" id="nav-experiences">
+          🎭 <span data-i18n="nav_experiences">Experiences</span>
+        </button>
+        <button onclick="navigate('itinerary')" class="px-3 py-2 rounded-lg hover:text-heritage-600 hover:bg-orange-50/60 transition" id="nav-itinerary">
+          🧭 <span data-i18n="nav_itinerary">Trip Planner</span>
+        </button>
+        <button onclick="navigate('festivals')" class="px-3 py-2 rounded-lg hover:text-heritage-600 hover:bg-orange-50/60 transition" id="nav-festivals">
+          🎪 <span data-i18n="nav_festivals">Festivals</span>
+        </button>
+        <button onclick="navigate('safety')" class="px-3 py-2 rounded-lg hover:text-rose-600 hover:bg-rose-50/60 text-rose-700 transition font-bold" id="nav-safety">
+          🛡️ <span data-i18n="nav_safety">Tourist Safety Card</span>
+        </button>
+        <button onclick="navigate('passport')" class="px-3 py-2 rounded-lg hover:text-amber-600 hover:bg-amber-50/60 text-amber-700 transition font-bold" id="nav-passport">
+          🛂 <span data-i18n="nav_passport">Heritage Passport &amp; Trails</span>
+        </button>
+        <button id="provider-nav-btn" onclick="navigate('provider-dash')" class="hidden px-3 py-2 rounded-lg text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition">
+          💼 <span data-i18n="nav_provider_dash">Provider Portal</span>
+        </button>
+        <button id="admin-nav-btn" onclick="navigate('admin-dash')" class="hidden px-3 py-2 rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition">
+          🛡️ <span data-i18n="nav_admin_dash">Admin Moderation</span>
+        </button>
+      </nav>
+
+      <!-- Right Actions: Language Switcher, Notifications, Wallet, Auth -->
+      <div class="flex items-center space-x-3">
+        
+        <!-- Language Switcher -->
+        <div class="relative">
+          <select id="lang-select" onchange="switchLanguage(this.value)" class="text-xs font-medium bg-slate-100 border border-slate-300 rounded-lg py-1.5 px-2.5 focus:outline-none focus:ring-2 focus:ring-heritage-500 cursor-pointer">
+            <option value="en">English (EN)</option>
+            <option value="hi">हिन्दी (HI)</option>
+            <option value="te">తెలుగు (TE)</option>
+          </select>
+        </div>
+
+        <!-- Wallet Balance Button -->
+        <button id="wallet-badge-btn" onclick="openWalletModal()" class="hidden sm:flex items-center space-x-1.5 text-xs font-bold text-amber-900 bg-amber-100/80 hover:bg-amber-200/80 px-3 py-1.5 rounded-full border border-amber-300 transition">
+          <span>👛</span>
+          <span id="wallet-balance-text">₹0</span>
+        </button>
+
+        <!-- Notification Bell -->
+        <button onclick="toggleNotifications()" class="relative p-2 rounded-full text-slate-500 hover:text-royal-900 hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+          <span id="notif-badge" class="hidden absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full ring-2 ring-white"></span>
+        </button>
+
+        <!-- User Profile / Auth Button -->
+        <div id="auth-buttons-container">
+          <button onclick="openAuthModal('login')" class="text-xs font-semibold px-3 py-2 rounded-lg bg-heritage-600 text-white hover:bg-heritage-700 shadow-sm transition">
+            <span data-i18n="btn_login">Sign In</span>
+          </button>
+        </div>
+
+        <div id="user-profile-container" class="hidden relative">
+          <button onclick="toggleUserDropdown()" class="flex items-center space-x-2 p-1.5 rounded-lg hover:bg-slate-100 transition">
+            <div id="user-avatar" class="w-8 h-8 rounded-full bg-royal-800 text-white flex items-center justify-center font-bold text-xs uppercase">
+              U
+            </div>
+            <span id="user-display-name" class="hidden lg:inline text-xs font-semibold text-slate-700">User</span>
+          </button>
+          <!-- User Dropdown Menu -->
+          <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-xl border border-slate-100 py-1.5 z-50">
+            <div class="px-4 py-2 border-b border-slate-100">
+              <p class="text-xs text-slate-400 font-medium">Signed in as</p>
+              <p id="dropdown-user-role" class="text-xs font-bold text-heritage-600">TOURIST</p>
+            </div>
+            <button onclick="navigate('my-bookings')" class="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center space-x-2">
+              <span>🎫</span><span>My Bookings</span>
+            </button>
+            <button onclick="openWalletModal()" class="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center space-x-2">
+              <span>💳</span><span>Wallet & Transactions</span>
+            </button>
+            <button onclick="logout()" class="w-full text-left px-4 py-2 text-xs font-medium text-red-600 hover:bg-red-50 flex items-center space-x-2 border-t border-slate-100">
+              <span>🚪</span><span>Sign Out</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= NOTIFICATION DRAWER ================= -->
+  <div id="notifications-drawer" class="hidden fixed top-16 right-4 sm:right-8 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 z-50 overflow-hidden">
+    <div class="p-3.5 bg-royal-900 text-white flex items-center justify-between">
+      <div class="flex items-center space-x-2">
+        <span class="text-base">🔔</span>
+        <h3 class="text-xs font-bold uppercase tracking-wider">Notifications</h3>
+      </div>
+      <button onclick="markAllNotificationsRead()" class="text-[11px] text-amber-300 hover:underline">Mark all read</button>
+    </div>
+    <div id="notifications-list" class="max-h-80 overflow-y-auto divide-y divide-slate-100 text-xs">
+      <div class="p-4 text-center text-slate-400">Loading notifications...</div>
+    </div>
+  </div>
+
+
+
+  <!-- ================= MAIN CONTENT CONTAINER ================= -->
+  <main id="app-root" class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Dynamic page injected here -->
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-royal-900 text-slate-400 text-xs py-8 border-t border-slate-800 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center space-x-2">
+        <span class="text-white font-bold text-sm">HeritageTrail</span>
+        <span>— Digital Heritage Tourism and Local Experience Booking Platform</span>
+      </div>
+      <div class="flex items-center space-x-6 text-slate-400">
+        <span class="flex items-center space-x-1"><span>♿</span> <span>Accessible & Inclusive</span></span>
+        <span class="flex items-center space-x-1"><span>🌐</span> <span>English / हिन्दी / తెలుగు</span></span>
+        <span class="flex items-center space-x-1"><span>🔒</span> <span>JWT & Transaction-Safe Locking</span></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= MODALS CONTAINER ================= -->
+
+  <!-- 1. 360° Virtual Tour & Audio Player Modal -->
+  <div id="virtual-tour-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 text-white rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+      <div class="p-4 bg-slate-800/80 flex items-center justify-between border-b border-slate-700">
+        <div>
+          <h3 id="tour-modal-title" class="font-bold text-lg text-amber-300">Monument Virtual Tour</h3>
+          <p id="tour-modal-subtitle" class="text-xs text-slate-400">360° Interactive Panoramic View & Accessible Audio Guide</p>
+        </div>
+        <button onclick="closeVirtualTourModal()" class="text-slate-400 hover:text-white text-2xl font-bold px-2">&times;</button>
+      </div>
+
+      <!-- 360 Canvas Viewport -->
+      <div class="relative bg-black flex-1 min-h-[340px] flex items-center justify-center overflow-hidden">
+        <canvas id="panorama-canvas" class="panorama-canvas w-full h-[360px]"></canvas>
+        <div class="absolute bottom-3 left-3 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-lg text-[11px] text-slate-300 flex items-center space-x-2">
+          <span>🔄 Drag to rotate view</span>
+          <span>•</span>
+          <span>🔍 Scroll to zoom</span>
+        </div>
+      </div>
+
+      <!-- Audio Guide & Accessible Transcript -->
+      <div class="p-4 bg-slate-800 border-t border-slate-700 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center space-x-3">
+            <button id="audio-play-btn" onclick="toggleAudioGuide()" class="w-10 h-10 rounded-full bg-heritage-500 hover:bg-heritage-600 flex items-center justify-center text-white font-bold transition">
+              ▶
+            </button>
+            <div>
+              <p class="text-xs font-semibold text-white">Audio Guide Narration</p>
+              <p id="audio-status-text" class="text-[11px] text-slate-400">Click to listen to official narration</p>
+            </div>
+          </div>
+          <button onclick="toggleTranscriptView()" class="text-xs text-amber-400 hover:underline flex items-center space-x-1">
+            <span>📜</span>
+            <span id="transcript-toggle-btn">Show Localized Transcript</span>
+          </button>
+        </div>
+
+        <audio id="audio-player" class="hidden"></audio>
+
+        <!-- Transcript accordion -->
+        <div id="transcript-box" class="hidden p-3 bg-slate-900 rounded-xl text-xs text-slate-300 border border-slate-700 max-h-36 overflow-y-auto leading-relaxed">
+          <p id="transcript-content">Loading transcript...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Real-Time Seat Locking & Booking Modal -->
+  <div id="booking-modal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[88vh] overflow-y-auto shadow-2xl">
+      <div class="p-3 bg-royal-900 text-white flex items-center justify-between sticky top-0 z-10">
+        <div>
+          <h3 id="book-modal-title" class="font-bold text-xs">Reserve Experience</h3>
+          <p class="text-[10px] text-orange-200">Transaction-Safe Real-Time Seat Allocation</p>
+        </div>
+        <button onclick="closeBookingModal()" class="text-slate-400 hover:text-white text-lg font-bold leading-none">&#x2715;</button>
+      </div>
+
+      <div class="p-3 space-y-2.5">
+        <!-- Step 1: Slot Details -->
+        <div>
+          <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">Select Available Slot</label>
+          <div id="slots-picker-container" class="grid grid-cols-1 gap-1.5 max-h-28 overflow-y-auto">
+            <!-- Dynamic slot buttons -->
+          </div>
+        </div>
+
+        <!-- Ticket Counter -->
+        <div class="flex items-center justify-between p-2.5 bg-slate-50 rounded-xl border border-slate-200">
+          <div>
+            <span class="block text-[10px] font-bold text-slate-800">Number of Guests</span>
+            <span id="slot-capacity-status" class="text-[10px] text-emerald-600 font-semibold">Checking capacity...</span>
+          </div>
+          <div class="flex items-center space-x-1.5">
+            <button onclick="changeTicketCount(-1)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-100 text-sm leading-none">-</button>
+            <span id="ticket-count-display" class="w-5 text-center font-bold text-sm">1</span>
+            <button onclick="changeTicketCount(1)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-100 text-sm leading-none">+</button>
+          </div>
+        </div>
+
+        <!-- Seat Lock Countdown Timer Box (Active when locked) -->
+        <div id="seat-lock-banner" class="hidden p-2.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-900 text-[10px] flex items-center justify-between">
+          <div class="flex items-center space-x-2">
+            <span class="animate-spin text-sm">&#x23F3;</span>
+            <div>
+              <p class="font-bold text-xs">Seats Locked for You!</p>
+              <p class="text-[10px] text-amber-700">Complete payment before timer expires.</p>
+            </div>
+          </div>
+          <span id="lock-timer-text" class="text-sm font-extrabold text-amber-800 font-mono">10:00</span>
+        </div>
+
+        <!-- Price Breakdown -->
+        <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-200 text-[10px] space-y-1">
+          <div class="flex justify-between text-slate-600">
+            <span>Ticket Price</span>
+            <span id="breakdown-base-price">&#x20B9;0</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>Platform Service Fee (10% incl.)</span>
+            <span id="breakdown-fee">&#x20B9;0</span>
+          </div>
+          <div class="flex justify-between font-bold text-slate-900 border-t border-slate-200 pt-1 text-xs">
+            <span>Total Payable</span>
+            <span id="breakdown-total" class="text-heritage-600">&#x20B9;0</span>
+          </div>
+        </div>
+
+        <!-- Payment Method -->
+        <div>
+          <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider mb-1">Payment Method</label>
+          <div class="grid grid-cols-2 gap-1.5 text-[10px]">
+            <label class="flex items-center space-x-1.5 p-2 rounded-xl border border-slate-300 cursor-pointer hover:bg-orange-50/50">
+              <input type="radio" name="payMethod" value="WALLET" checked onchange="setPaymentMethod('WALLET')">
+              <span class="font-semibold text-slate-800">&#x1F45B; Digital Wallet</span>
+            </label>
+            <label class="flex items-center space-x-1.5 p-2 rounded-xl border border-slate-300 cursor-pointer hover:bg-orange-50/50">
+              <input type="radio" name="payMethod" value="MOCK_RAZORPAY" onchange="setPaymentMethod('MOCK_RAZORPAY')">
+              <span class="font-semibold text-slate-800">&#x1F4B3; Razorpay Test</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Password Authorization (Required when paying via Wallet) -->
+        <div id="booking-wallet-password-box" class="p-2.5 bg-amber-50 border border-amber-200 rounded-xl space-y-1">
+          <label class="block text-[10px] font-bold text-amber-900">Enter Password to Authorize Wallet Transfer</label>
+          <input id="booking-wallet-password" type="password" placeholder="Enter your password" class="w-full text-[10px] p-2 border border-amber-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white" />
+          <p class="text-[10px] text-amber-700">Password required to transfer from your wallet.</p>
+        </div>
+
+        <!-- Action Button -->
+        <button id="book-action-btn" onclick="handleLockOrConfirm()" class="w-full py-2.5 bg-heritage-600 hover:bg-heritage-700 text-white rounded-xl font-bold text-xs shadow-md shadow-orange-500/20 transition flex items-center justify-center space-x-2">
+          <span>Lock Seats &amp; Proceed</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- 3. Verified Review Modal -->
+  <div id="review-modal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="font-bold text-sm text-slate-800">Leave a Verified Review</h3>
+        <button onclick="closeReviewModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+
+      <!-- Rating Stars -->
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Your Rating</label>
+        <div id="star-selector" class="flex space-x-2 text-2xl text-slate-300 cursor-pointer">
+          <span onclick="setRating(1)" class="hover:text-amber-400 transition">★</span>
+          <span onclick="setRating(2)" class="hover:text-amber-400 transition">★</span>
+          <span onclick="setRating(3)" class="hover:text-amber-400 transition">★</span>
+          <span onclick="setRating(4)" class="hover:text-amber-400 transition">★</span>
+          <span onclick="setRating(5)" class="hover:text-amber-400 transition">★</span>
+        </div>
+      </div>
+
+      <!-- Review Text -->
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Your Experience Story</label>
+        <textarea id="review-comment" rows="3" placeholder="Share what you loved about the guide, craft, or site..." class="w-full text-xs p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-heritage-500 focus:outline-none"></textarea>
+      </div>
+
+      <!-- Photo URL -->
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Photo URL (Optional)</label>
+        <input id="review-photo-url" type="url" placeholder="https://..." class="w-full text-xs p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-heritage-500 focus:outline-none" />
+      </div>
+
+      <button onclick="submitVerifiedReview()" class="w-full py-2.5 bg-heritage-600 hover:bg-heritage-700 text-white font-bold text-xs rounded-xl shadow transition">
+        Submit Verified Review
+      </button>
+    </div>
+  </div>
+
+  <!-- 4. Wallet Modal -->
+  <div id="wallet-modal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl">
+      <div class="p-4 bg-amber-600 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm flex items-center space-x-1.5">
+          <span>👛</span><span>Digital Wallet & Transactions</span>
+        </h3>
+        <button onclick="closeWalletModal()" class="text-white hover:text-amber-200 text-xl font-bold">&times;</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- Balance card -->
+        <div class="p-4 bg-gradient-to-r from-amber-500 to-heritage-600 text-white rounded-2xl shadow-md flex items-center justify-between">
+          <div>
+            <p class="text-xs uppercase tracking-wider text-amber-100 font-semibold">Available Balance</p>
+            <p id="modal-wallet-balance" class="text-2xl font-black">₹0.00</p>
+          </div>
+          <div class="flex items-center space-x-2">
+            <button onclick="showTopUpInput()" class="bg-white text-heritage-600 px-3 py-1.5 rounded-xl font-bold text-xs hover:bg-amber-50 shadow-sm transition">
+              + Top-Up
+            </button>
+            <button onclick="showTransferInput()" class="bg-amber-800/80 hover:bg-amber-800 text-white px-3 py-1.5 rounded-xl font-bold text-xs shadow-sm transition">
+              💸 Transfer Money
+            </button>
+          </div>
+        </div>
+
+        <!-- Top-up field -->
+        <div id="topup-box" class="hidden p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+          <label class="block text-xs font-bold text-slate-700">Enter Amount (₹)</label>
+          <div class="flex space-x-2">
+            <input id="topup-amount" type="number" value="1000" min="100" step="100" class="flex-1 text-xs p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-heritage-500" />
+            <button onclick="executeWalletTopUp()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2 rounded-lg">
+              Pay via Razorpay Mock
+            </button>
+          </div>
+        </div>
+
+        <!-- Transfer Money with Password Verification -->
+        <div id="transfer-box" class="hidden p-3.5 bg-amber-50/70 border border-amber-200 rounded-xl space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold text-amber-950 uppercase tracking-wider">Transfer Money (Password Required)</h4>
+            <span class="text-[10px] text-amber-700 font-semibold">Direct Wallet-to-Wallet</span>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-0.5">Recipient User Email</label>
+            <input id="transfer-recipient" type="email" placeholder="e.g. farooq@deccanwalks.in" class="w-full text-xs p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-heritage-500 bg-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-0.5">Transfer Amount (₹)</label>
+            <input id="transfer-amount" type="number" min="1" step="1" placeholder="Amount in ₹" class="w-full text-xs p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-heritage-500 bg-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-amber-900 mb-0.5">Enter Password to Authorize Money Transfer</label>
+            <input id="transfer-password" type="password" placeholder="Your account password" class="w-full text-xs p-2 border border-amber-300 rounded-lg focus:ring-2 focus:ring-amber-500 bg-white" />
+            <p class="text-[10px] text-amber-700 mt-0.5">Identity verification required before transferring funds.</p>
+          </div>
+          <button onclick="executeMoneyTransfer()" class="w-full py-2 bg-heritage-600 hover:bg-heritage-700 text-white font-bold text-xs rounded-lg shadow transition">
+            Verify Password & Send Money
+          </button>
+        </div>
+
+        <!-- Transaction Ledger -->
+        <div>
+          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Recent Transactions</h4>
+          <div id="wallet-tx-list" class="max-h-52 overflow-y-auto divide-y divide-slate-100 text-xs">
+            <!-- Dynamic tx items -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Auth Modal (Login & Register) -->
+  <div id="auth-modal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 id="auth-modal-title" class="font-bold text-base text-royal-900">Sign In to HeritageTrail</h3>
+        <button onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+
+      <!-- Role Selector (for Register) -->
+      <div id="auth-role-select" class="hidden">
+        <label class="block text-xs font-bold text-slate-700 mb-1">Type of User (Role)</label>
+        <select id="reg-role" onchange="onRoleChange(this.value)" class="w-full text-xs p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-heritage-500 font-semibold bg-white">
+          <option value="TOURIST">Tourist / Traveler</option>
+          <option value="ADMIN">Admin / Platform Moderator</option>
+          <option value="PROVIDER">Local Experience Provider / Guide</option>
+          <option value="TOURIST_GUIDE">Tourist Guide / Heritage Walk Leader</option>
+        </select>
+        <p class="text-[10px] text-slate-400 mt-1">Select your account role carefully — each role has different access.</p>
+      </div>
+
+      <!-- Extra fields shown only for Tourist Guide signup -->
+      <div id="guide-extra-fields" class="hidden space-y-2">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">City (Where you operate)</label>
+          <input id="guide-city" type="text" placeholder="e.g. Hyderabad" class="w-full text-xs p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-heritage-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Languages Spoken</label>
+          <input id="guide-languages" type="text" placeholder="e.g. English, Hindi, Telugu" class="w-full text-xs p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-heritage-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">About You / Bio</label>
+          <textarea id="guide-bio" rows="2" placeholder="Describe your expertise, years of experience, and speciality routes..." class="w-full text-xs p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-heritage-500 focus:outline-none resize-none"></textarea>
+        </div>
+        <p class="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg p-2">🗺️ Your guide profile will be listed in the <strong>Guided Walks</strong> section of Experiences automatically.</p>
+      </div>
+
+      <div id="auth-name-container" class="hidden">
+        <label class="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
+        <input id="auth-name" type="text" placeholder="Your name" class="w-full text-xs p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-heritage-500 focus:outline-none" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Email Address</label>
+        <input id="auth-email" type="email" placeholder="name@example.com" class="w-full text-xs p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-heritage-500 focus:outline-none" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+        <input id="auth-password" type="password" placeholder="••••••••" class="w-full text-xs p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-heritage-500 focus:outline-none" />
+      </div>
+
+
+
+      <button id="auth-submit-btn" onclick="submitAuthForm()" class="w-full py-2.5 bg-heritage-600 hover:bg-heritage-700 text-white font-bold text-xs rounded-xl shadow transition">
+        Sign In
+      </button>
+
+      <div class="text-center text-xs text-slate-500">
+        <span id="auth-toggle-prompt">Don't have an account?</span>
+        <button id="auth-toggle-btn" onclick="toggleAuthMode()" class="text-heritage-600 font-bold ml-1 hover:underline">
+          Sign Up
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main JavaScript App Bundle -->
+  <script src="/app.js"></script>
+
+  <!-- ================= FLOATING AI HERITAGE CHATBOT ================= -->
+  <div id="ai-chat-widget" class="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+    <!-- Chat Window Container -->
+    <div id="ai-chat-window" class="hidden mb-3 w-[360px] sm:w-[400px] h-[520px] max-h-[80vh] bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col transition-all duration-300">
+      <!-- Header -->
+      <div class="bg-gradient-to-r from-royal-900 via-royal-800 to-heritage-800 p-4 text-white flex items-center justify-between shadow-sm">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-9 h-9 rounded-2xl bg-amber-400/20 border border-amber-300/30 flex items-center justify-center text-lg shadow-inner">
+            🏛️
+          </div>
+          <div>
+            <h4 class="font-extrabold text-sm flex items-center gap-1.5">
+              <span>HeritageTrail AI Guide</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            </h4>
+            <p class="text-[10px] text-amber-200">Monuments, History, Festivals & Culture</p>
+          </div>
+        </div>
+        <div class="flex items-center space-x-1">
+          <button onclick="toggleAiChatWindow()" class="w-7 h-7 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center font-bold text-sm">✕</button>
+        </div>
+      </div>
+
+      <!-- Quick Suggested Questions -->
+      <div class="px-3 py-2 bg-amber-50/70 border-b border-amber-100 flex items-center gap-1.5 overflow-x-auto text-[11px] whitespace-nowrap">
+        <button onclick="sendQuickAiPrompt('Tell me about Golconda Fort history and acoustics')" class="px-2.5 py-1 bg-white hover:bg-amber-100 text-royal-900 font-semibold border border-amber-200 rounded-full transition">🏰 Golconda</button>
+        <button onclick="sendQuickAiPrompt('Why was Charminar built in 1591?')" class="px-2.5 py-1 bg-white hover:bg-amber-100 text-royal-900 font-semibold border border-amber-200 rounded-full transition">🕌 Charminar</button>
+        <button onclick="sendQuickAiPrompt('Tell me about Qutb Shahi Tombs architecture')" class="px-2.5 py-1 bg-white hover:bg-amber-100 text-royal-900 font-semibold border border-amber-200 rounded-full transition">👑 Tombs</button>
+        <button onclick="sendQuickAiPrompt('What is the story behind Bathukamma festival?')" class="px-2.5 py-1 bg-white hover:bg-amber-100 text-royal-900 font-semibold border border-amber-200 rounded-full transition">🎪 Festivals</button>
+        <button onclick="sendQuickAiPrompt('What is the secret of Hyderabadi Dum Biryani?')" class="px-2.5 py-1 bg-white hover:bg-amber-100 text-royal-900 font-semibold border border-amber-200 rounded-full transition">🍲 Food</button>
+      </div>
+
+      <!-- Messages Log Body -->
+      <div id="ai-chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3.5 bg-slate-50/60 text-xs">
+        <!-- Initial Bot Greeting -->
+        <div class="flex items-start space-x-2">
+          <div class="w-7 h-7 rounded-full bg-heritage-100 text-heritage-700 flex-shrink-0 flex items-center justify-center font-bold text-xs">
+            🤖
+          </div>
+          <div class="p-3 bg-white border border-slate-200 rounded-2xl rounded-tl-none shadow-sm max-w-[85%] text-slate-800 space-y-1.5 leading-relaxed">
+            <p class="font-bold text-royal-900">Namaste! I am your AI Heritage Guide 🙏</p>
+            <p>Ask me anything about the history, architecture, legends, entry tickets, or cultural festivals of India's heritage sites.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input Form -->
+      <form id="ai-chat-form" onsubmit="submitAiChat(event)" class="p-3 bg-white border-t border-slate-200 flex items-center space-x-2">
+        <input id="ai-chat-input" type="text" placeholder="Ask about Golconda, Charminar, festivals..." class="flex-1 text-xs p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-heritage-500 focus:outline-none" autocomplete="off" />
+        <button type="submit" class="px-3.5 py-2.5 bg-heritage-600 hover:bg-heritage-700 text-white font-bold rounded-xl text-xs transition shadow-md shadow-orange-500/20 flex items-center justify-center">
+          <span>➤</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Toggle Floating Button -->
+    <button onclick="toggleAiChatWindow()" class="group relative flex items-center space-x-2 px-4 py-3 bg-gradient-to-r from-heritage-600 to-amber-600 hover:from-heritage-700 hover:to-amber-700 text-white rounded-full shadow-2xl transition-all duration-300 transform hover:scale-105 active:scale-95">
+      <span class="text-xl">🏛️</span>
+      <span class="font-extrabold text-xs tracking-wide">Ask AI Guide</span>
+      <span class="flex h-2.5 w-2.5 relative">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-200 opacity-75"></span>
+        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
+      </span>
+    </button>
+  </div>
+</body>
+</html>

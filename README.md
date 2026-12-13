@@ -53,43 +53,73 @@ An end-to-end full-stack web application for exploring digital cultural heritage
 ---
 
 ## 📁 Project Directory Structure
-
-```
-D:\fsd\
+FSDproject/
+│
 ├── backend/
 │   ├── prisma/
-│   │   └── schema.prisma              # Complete Prisma Schema with relational models
+│   │   └── schema.prisma
+│   │
 │   ├── public/
-│   │   ├── index.html                 # Complete responsive single-page web application
-│   │   └── app.js                     # Multilingual client, 360 viewer, seat lock & booking
+│   │   ├── app.js
+│   │   └── index.html
+│   │
 │   ├── src/
-│   │   ├── controllers/               # Auth, Sites, Experiences, Bookings, Provider, Itinerary, Reviews, Wallet
+│   │   ├── controllers/
+│   │   │   ├── auth.controller.js
+│   │   │   ├── booking.controller.js
+│   │   │   ├── experience.controller.js
+│   │   │   ├── festival.controller.js
+│   │   │   ├── itinerary.controller.js
+│   │   │   ├── notification.controller.js
+│   │   │   ├── provider.controller.js
+│   │   │   ├── recommendation.controller.js
+│   │   │   ├── review.controller.js
+│   │   │   ├── site.controller.js
+│   │   │   └── wallet.controller.js
+│   │   │
 │   │   ├── database/
-│   │   │   ├── db.js                  # ACID transactional engine with mutex seat locking
-│   │   │   ├── seedData.js            # 5 sites, 10 experiences, 3 providers, festivals, translations
-│   │   │   └── seed.js                # Seed runner script
-│   │   ├── middleware/                # JWT auth, role-based access control, input validation
-│   │   ├── routes/                    # REST API routing table
-│   │   ├── services/                  # Booking engine, seat lock sweeper, notifications
-│   │   └── server.js                  # Zero-dependency HTTP server & Express entrypoint
+│   │   │   ├── data.json
+│   │   │   ├── db.js
+│   │   │   ├── seed.js
+│   │   │   └── seedData.js
+│   │   │
+│   │   ├── middleware/
+│   │   │   ├── auth.middleware.js
+│   │   │   └── validate.middleware.js
+│   │   │
+│   │   ├── routes/
+│   │   │   └── index.js
+│   │   │
+│   │   ├── services/
+│   │   │   ├── booking.service.js
+│   │   │   └── notification.service.js
+│   │   │
+│   │   └── server.js
+│   │
 │   ├── tests/
-│   │   └── booking-concurrency.test.js # Concurrency & refund test suite (17/17 PASS)
+│   │   └── booking-concurrency.test.js
+│   │
 │   └── package.json
+│
 ├── frontend/
 │   ├── src/
-│   │   ├── locales/                   # en.json, hi.json, te.json translation bundles
-│   │   ├── App.jsx                    # React component shell
-│   │   ├── main.jsx                   # React entry point
-│   │   └── index.css                  # Tailwind styles
+│   │   ├── locales/
+│   │   │   ├── en.json
+│   │   │   ├── hi.json
+│   │   │   └── te.json
+│   │   │
+│   │   ├── App.jsx
+│   │   ├── index.css
+│   │   └── main.jsx
+│   │
 │   ├── index.html
-│   ├── vite.config.js
+│   ├── package.json
+│   ├── postcss.config.js
 │   ├── tailwind.config.js
-│   └── package.json
+│   └── vite.config.js
+│
+├── .gitattributes
 └── README.md
-```
-
----
-
 ## 🚀 How to Run the Project
 
 ### 1. Start the Server & Full-Stack Platform

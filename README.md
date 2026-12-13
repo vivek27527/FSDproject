@@ -53,6 +53,7 @@ An end-to-end full-stack web application for exploring digital cultural heritage
 ---
 
 ## 📁 Project Directory Structure
+```
 FSDproject/
 │
 ├── backend/
@@ -120,6 +121,7 @@ FSDproject/
 │
 ├── .gitattributes
 └── README.md
+```
 ## 🚀 How to Run the Project
 
 ### 1. Start the Server & Full-Stack Platform
